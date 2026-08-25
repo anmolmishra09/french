@@ -1,0 +1,461 @@
+{% for image in product.images %}
+  <img
+    src="{{ image | image_url: width: 1000 }}"
+    alt="{{ image.alt | escape }}"
+    loading="lazy"
+    class="ff-product__thumb"
+  >
+{% endfor %}
+
+
+{{ 'product-exceptional.css' | asset_url | stylesheet_tag }}
+
+{%- assign product = section.settings.product -%}
+{%- assign notes = section.settings.notes_list | split: "|" -%}
+
+<div class="ff-product" id="ff-product-{{ section.id }}">
+
+  {%- if section.settings.show_announcement -%}
+  <div class="ff-announce" role="region" aria-label="Promotions">
+    <div class="ff-announce__track">
+      {%- for i in (1..2) -%}
+        <span class="ff-announce__item">{{ section.settings.announce_text_1 }}</span>
+        <span class="ff-announce__item">{{ section.settings.announce_text_2 }}</span>
+        <span class="ff-announce__item">{{ section.settings.announce_text_1 }}</span>
+        <span class="ff-announce__item">{{ section.settings.announce_text_2 }}</span>
+      {%- endfor -%}
+    </div>
+  </div>
+  {%- endif -%}
+
+  <header class="ff-header">
+    <div class="ff-header__side">
+      <button class="ff-header__icon-btn" aria-label="Open menu" data-ff-menu-toggle>
+        <svg width="22" height="16" viewBox="0 0 22 16" fill="none"><path d="M0 1h22M0 8h22M0 15h22" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+    <a href="{{ routes.root_url }}" class="ff-header__logo">
+      <span class="ff-mark">FF</span>
+      <span class="ff-word">{{ section.settings.brand_name | default: "FRENCH FACTOR" }}</span>
+    </a>
+    <div class="ff-header__side ff-header__right">
+      <button class="ff-header__icon-btn" aria-label="Account">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="5.5" r="3.5" stroke="currentColor"/><path d="M2 17c0-3.5 3-6 7-6s7 2.5 7 6" stroke="currentColor"/></svg>
+      </button>
+      <button class="ff-header__icon-btn" aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor"/><path d="M13 13l4 4" stroke="currentColor"/></svg>
+      </button>
+      <a href="{{ routes.cart_url }}" class="ff-header__icon-btn" aria-label="Cart, {{ cart.item_count }} items">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14l-1.4 9H3.4L2 5Z" stroke="currentColor"/><path d="M6 5a3 3 0 0 1 6 0" stroke="currentColor"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <div class="ff-product__wrap">
+    <!-- Gallery -->
+    <div class="ff-gallery">
+      <div class="ff-gallery__main">
+        {%- if product.featured_image -%}
+          <a href="{{ product.featured_image | image_url: width: 2000 }}" class="ff-lightbox-trigger" data-lightbox="gallery" data-title="{{ product.title | escape }}">
+            <img id="ff-main-image-{{ section.id }}"
+                 src="{{ product.featured_image | image_url: width: 1200 }}"
+                 alt="{{ product.title | escape }}"
+                 loading="easy">
+          </a>
+        {%- else -%}
+          <a href="{{ section.settings.fallback_image | image_url: width: 2000 }}" class="ff-lightbox-trigger" data-lightbox="gallery" data-title="{{ section.settings.product_title | escape }}">
+            <img id="ff-main-image-{{ section.id }}"
+                 src="{{ section.settings.fallback_image | image_url: width: 1200 }}"
+                 alt="{{ section.settings.product_title | escape }}"
+                 loading="easy">
+          </a>
+        {%- endif -%}
+      </div>
+      <div class="ff-gallery__thumbs" role="list">
+        <button class="ff-gallery__nav" aria-label="Previous image" data-ff-thumb-prev>&#8249;</button>
+        {%- if product.images.size > 0 -%}
+          {%- for image in product.images limit: 6 -%}
+            <button class="ff-gallery__thumb{% if forloop.first %} is-active{% endif %}" data-ff-thumb data-full="{{ image | image_url: width: 2000 }}" data-title="{{ image.alt | escape }}" aria-label="View image {{ forloop.index }}">
+              <img src="{{ image | image_url: width: 200 }}" alt="" loading="lazy" class="ff-lightbox-trigger" data-lightbox="gallery" data-title="{{ image.alt | escape }}">
+            </button>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for img in section.settings.gallery_images -%}
+            <button class="ff-gallery__thumb{% if forloop.first %} is-active{% endif %}" data-ff-thumb data-full="{{ img | image_url: width: 2000 }}" data-title="" aria-label="View image {{ forloop.index }}">
+              <img src="{{ img | image_url: width: 200 }}" alt="" loading="lazy" class="ff-lightbox-trigger" data-lightbox="gallery" data-title="">
+            </button>
+          {%- endfor -%}
+        {%- endif -%}
+        <button class="ff-gallery__nav" aria-label="Next image" data-ff-thumb-next>&#8250;</button>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="ff-info">
+      <div class="ff-rating">
+        <span class="ff-rating__stars" aria-hidden="true">★★★★☆</span>
+        <a href="#ff-reviews-{{ section.id }}" class="ff-rating__count">{{ product.metafields.reviews.rating_count | default: section.settings.review_count }} review{{ product.metafields.reviews.rating_count | default: section.settings.review_count | pluralize }}</a>
+      </div>
+
+      {%- if section.settings.show_bought_badge -%}
+      <div class="ff-live-badge">
+        <span class="ff-live-badge__dot" aria-hidden="true"></span>
+        <b>{{ section.settings.bought_badge_text | default: "3.3k+ Bought Last Month" }}</b>
+      </div>
+      {%- endif -%}
+
+      <h1 class="ff-title">{{ product.title | default: section.settings.product_title }}</h1>
+
+      {%- if section.settings.feature_tags != blank -%}
+      <div class="ff-tags">
+        {%- assign tags = section.settings.feature_tags | split: "|" -%}
+        {%- for tag in tags -%}
+          <span class="ff-tag">{{ tag | strip }}</span>
+        {%- endfor -%}
+      </div>
+      {%- endif -%}
+
+      <div class="ff-price-wrapper">
+        {%- if product.compare_at_price > product.price -%}
+        <span class="ff-price--mrp">{{ product.compare_at_price | money }}</span>
+        {%- endif -%}
+        <div class="ff-price">
+          {{ product.price | money | default: section.settings.fallback_price }}
+          <span class="ff-price__tax">Inclusive of all taxes</span>
+        </div>
+      </div>
+
+      {%- if section.settings.show_prepaid_banner -%}
+      <div class="ff-prepaid">
+        <span>Get this Product at <b>{{ section.settings.prepaid_price }}</b> on Prepaid</span>
+        <span class="ff-prepaid__icons" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+      </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_views_badge -%}
+      <div class="ff-views-badge">
+        <span class="ff-views-badge__dot" aria-hidden="true"></span>
+        <b>{{ section.settings.views_count | default: "229+" }}</b> views in the last 24 hours
+      </div>
+      {%- endif -%}
+
+      {%- if notes.size > 0 -%}
+      <div class="ff-notes">
+        <h3>Notes</h3>
+        <div class="ff-notes__row" role="list">
+          {%- for note in notes -%}
+            {%- assign note_parts = note | strip | split: ":" -%}
+            <div class="ff-notes__item" role="listitem">
+              <img src="{{ note_parts[1] | strip | default: 'https://placehold.co/90x90' }}" alt="{{ note_parts[0] | strip }}" loading="lazy" width="90" height="90">
+              <span>{{ note_parts[0] | strip }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+      {%- endif -%}
+
+      {%- form 'product', product -%}
+      <div class="ff-buybox">
+        <div class="ff-qty">
+          <button type="button" aria-label="Decrease quantity" data-ff-qty-minus>&minus;</button>
+          <input type="number" name="quantity" value="1" min="1" id="ff-qty-{{ section.id }}" aria-label="Quantity">
+          <button type="button" aria-label="Increase quantity" data-ff-qty-plus>&plus;</button>
+        </div>
+
+        <button type="submit" name="add" class="ff-btn ff-btn--primary">Add to Cart</button>
+        <button type="button" class="ff-btn ff-btn--dark" data-action="notify">Notify me when this product is available</button>
+      </div>
+      {%- endform -%}
+
+      {%- if section.settings.show_timeline -%}
+      <div class="ff-timeline">
+        <div class="ff-timeline__step">
+          <div class="ff-timeline__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="1" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
+          <div class="ff-timeline__label">Ordered</div>
+          <div class="ff-timeline__date" data-ff-date="0">{{ section.settings.date_ordered | default: "Today" }}</div>
+        </div>
+        <div class="ff-timeline__step">
+          <div class="ff-timeline__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 16V7h11v9M14 10h4l3 3v3h-7" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
+          <div class="ff-timeline__label">Order Ready</div>
+          <div class="ff-timeline__date">{{ section.settings.date_ready | default: "1-3 days" }}</div>
+        </div>
+        <div class="ff-timeline__step">
+          <div class="ff-timeline__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2s7 6.5 7 11a7 7 0 1 1-14 0c0-4.5 7-11 7-11Z" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
+          <div class="ff-timeline__label">Delivered</div>
+          <div class="ff-timeline__date">{{ section.settings.date_delivered | default: "4-6 days" }}</div>
+        </div>
+      </div>
+      {%- endif -%}
+
+      <!-- Trust Badges -->
+      <div class="ff-trust-badges">
+        <div class="ff-trust-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.54 5.82 22l-5-4.87L2 9.27l6.91-3.09L12 2z" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Free Shipping</span>
+        </div>
+        <div class="ff-trust-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" stroke="currentColor" stroke-width="2"/><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4 4 4z" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Easy Return</span>
+        </div>
+        <div class="ff-trust-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Secure Payment</span>
+        </div>
+      </div>
+
+      <div class="ff-accordion">
+        <div class="ff-accordion__item">
+          <button class="ff-accordion__trigger" data-ff-accordion-trigger aria-expanded="false">
+            <span>Description<span class="ff-accordion__sub">Fragrance profile and essence</span></span>
+            <svg class="ff-accordion__chevron" width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 1l7 7 7-7" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <div class="ff-accordion__panel">
+            <div class="ff-accordion__panel-inner">{{ section.settings.description_text | default: product.description | strip_html }}</div>
+          </div>
+        </div>
+        <div class="ff-accordion__item">
+          <button class="ff-accordion__trigger" data-ff-accordion-trigger aria-expanded="false">
+            <span>Fragrance Details<span class="ff-accordion__sub">Performance and suitability</span></span>
+            <svg class="ff-accordion__chevron" width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 1l7 7 7-7" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <div class="ff-accordion__panel">
+            <div class="ff-accordion__panel-inner">{{ section.settings.fragrance_details_text }}</div>
+          </div>
+        </div>
+        <div class="ff-accordion__item">
+          <button class="ff-accordion__trigger" data-ff-accordion-trigger aria-expanded="false">
+            <span>Fragrance Notes</span>
+            <svg class="ff-accordion__chevron" width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 1l7 7 7-7" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <div class="ff-accordion__panel">
+            <div class="ff-accordion__panel-inner>{{ section.settings.fragrance_notes_text }}</div>
+          </div>
+        </div>
+        <div class="ff-accordion__item">
+          <button class="ff-accordion__trigger" data-ff-accordion-trigger aria-expanded="false">
+            <span>Story Behind the Fragrance</span>
+            <svg class="ff-accordion__chevron" width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 1l7 7 7-7" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <div class="ff-accordion__panel">
+            <div class="ff-accordion__panel-inner">{{ section.settings.story_text }}</div>
+          </div>
+        </div>
+        <div class="ff-accordion__item">
+          <button class="ff-accordion__trigger" data-ff-accordion-trigger aria-expanded="false">
+            <span>Returns, Exchange, &amp; Refund Policy</span>
+            <svg class="ff-accordion__chevron" width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 1l7 7 7-7" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <div class="ff-accordion__panel">
+            <div class="ff-accordion__panel-inner>{{ section.settings.return_policy_text }}</div>
+          </div>
+        </div>
+      </div>
+
+      {%- if section.settings.show_testimonials -%}
+      <section class="ff-section" aria-label="Customer testimonials">
+        <h2 class="ff-section__heading">{{ section.settings.testimonials_heading | default: "Trusted by Adults" }}</h2>
+        <div class="ff-testimonials">
+          {%- for block in section.blocks -%}
+            {%- if block.type == "testimonial" -%}
+            <div class="ff-testimonials__item">
+              <img src="{{ block.settings.image | image_url: width: 400 | default: 'https://placehold.co/300x530' }}" alt="{{ block.settings.caption }}" loading="lazy">
+              {%- if block.settings.caption != blank -%}
+              <span class="ff-testimonials__badge">{{ block.settings.caption }}</span>
+              {%- endif -%}
+              <button class="ff-testimonials__mute" aria-label="Toggle sound">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 9v6h4l5 5V4L7 9H3Z" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </section>
+      {%- endif -%}
+
+      {%- if section.settings.show_scent_cta -%}
+      <section class="ff-cta">
+        <h2 class="ff-cta__title">{{ section.settings.cta_heading | default: "Still Confused? Find Your Own Scent" }}</h2>
+        <div class="ff-cta__rule" aria-hidden="true"></div>
+        <p class="ff-cta__copy">{{ section.settings.cta_copy | default: "Not every fragrance is made for everyone. This is not a quiz for impulse buyers or bargain hunters. It is for adults who know the difference." }}</p>
+        <a href="{{ section.settings.cta_link | default: '#' }}" class="ff-cta__btn">Find Your Scent</a>
+      </section>
+      {%- endif -%}
+
+      {%- if section.settings.show_concentration_guide -%}
+      <section class="ff-guide" aria-label="Fragrance concentration guide">
+        <h2 class="ff-guide__title">Concentration Guide</h2>
+        <div class="ff-guide__row">
+          {%- assign guide = "Perfume (Parfum):20-30% concentration:12+ Hours|Eau de Parfum (EDP):15-20% concentration:8-12 Hours|Eau de Toilette (EDT):5-15% concentration:6-10 Hours|Eau de Cologne (EDC):2-5% concentration:4-6 Hours|Eau de Fraiche (EDF):1-2% concentration:2-4 Hours" | split: "|" -%}
+          {%- for g in guide -%}
+            {%- assign parts = g | split: ":" -%}
+            <div class="ff-guide__col{% if forloop.index == 2 %} is-active{% endif %}">
+              <h4>{{ parts[0] }}</h4>
+              <div class="ff-guide__bottle"><span>{{ parts[1] }}</span></div>
+              <div class="ff-guide__hours">{{ parts[2] }}</div>
+            </div>
+          {%- endfor -%}
+        </div>
+        <div class="ff-guide__here">▲ WE ARE HERE</div>
+      </section>
+      {%- endif -%}
+
+      <footer class="ff-footer">
+        <div class="ff-footer__grid">
+          <div class="ff-footer__brand">
+            <span class="ff-mark">FF</span>
+            <div class="ff-word">{{ section.settings.brand_name | default: "FRENCH FACTOR" }}</div>
+          </div>
+          <div>
+            <h5>Customer Service</h5>
+            <ul>
+              <li><a href="{{ pages.faq.url | default: '#' }}">FAQ</a></li>
+              <li><a href="{{ pages.contact.url | default: '#' }}">Contact Us</a></li>
+              <li><a href="{{ shop.terms_of_service.url | default: '#' }}">Terms Of Service</a></li>
+              <li><a href="{{ shop.privacy_policy.url | default: '#' }}">Privacy Policy</a></li>
+              <li><a href="{{ shop.refund_policy.url | default: '#' }}">Refund Policy</a></li>
+              <li><a href="{{ shop.shipping_policy.url | default: '#' }}">Shipping Policy</a></li>
+            </ul>
+          </div>
+          <div>
+            <h5>Quick Links</h5>
+            <ul>
+              <li><a href="/collections/men">Men</a></li>
+              <li><a href="/collections/women">Women</a></li>
+              <li><a href="/pages/find-your-scent">Find Your Scent</a></li>
+              <li><a href="/collections/special-combos">Special Combos</a></li>
+              <li><a href="/collections/gift-sets">Gift Sets</a></li>
+              <li><a href="/collections/other-products">Other Products</a></li>
+              <li><a href="/pages/glossary">Glossary</a></li>
+              <li><a href="/pages/about">About</a></li>
+            </ul>
+          </div>
+          <div>
+            <h5>Contact Us</h5>
+            <address>
+              <b>INDIA OFFICE:</b>
+              {{ section.settings.india_address | default: "C-11, Anand Niketan, New Delhi, 110021" }}<br>
+              Ph. {{ section.settings.india_phone | default: "011-26111134" }}
+              <br><br>
+              <b>CANADA OFFICE:</b>
+              {{ section.settings.canada_address | default: "Pam Brands Ltd. 3067 John McKay Blvd Oakville ON L6J4K5 Canada" }}<br>
+              Ph. {{ section.settings.canada_phone | default: "+1 (905) 467-7781" }}
+            </address>
+          </div>
+          <div>
+            <h5>You can Visit</h5>
+            <ul>
+              <li><a href="/collections/long-lasting-perfumes">Long Lasting Perfumes</a></li>
+              <li><a href="/collections/edp-pour-homme">Perfume for Man</a></li>
+              <li><a href="/collections/perfume-for-women">Perfume for Women</a></li>
+              <li><a href="/products/man-of-the-year">Man of the Year Experience Set</a></li>
+              <li><a href="/products/lady-noir">Lady Noir Experience Set</a></li>
+              <li><a href="/products/soul-experience-set">Soul Experience Set for Women</a></li>
+            </ul>
+          </div>
+        </div>
+      </footer>
+
+      <div class="ff-sticky-bar">
+        <img src="{{ product.featured_image | image_url: width: 100 | default: section.settings.fallback_image | image_url: width: 100 }}" alt="">
+        <div class="ff-sticky-bar__info">
+          <div>{{ product.title | default: section.settings.product_title | truncate: 28 }}</div>
+          <div class="ff-sticky-bar__price">{{ product.price | money | default: section.settings.fallback_price }}</div>
+        </div>
+        <button type="button" data-ff-sticky-add>Add To Cart</button>
+      </div>
+
+      {%- if section.settings.whatsapp_number != blank -%}
+      <a class="ff-whatsapp" href="https://wa.me/{{ section.settings.whatsapp_number }}" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
+        Chat with us
+      </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script src="{{ 'product-exceptional.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Exceptional Product Page",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "text", "id": "product_title", "label": "Fallback title", "default": "Exceptional EDP| 90 Ml | Long Lasting Perfume for Man" },
+    { "type": "text", "id": "fallback_price", "label": "Fallback price", "default": "Rs. 1,999.00" },
+    { "type": "image_picker", "id": "fallback_image", "label": "Fallback main image" },
+    { "type": "text", "id": "brand_name", "label": "Brand name", "default": "FRENCH FACTOR" },
+    { "type": "header", "content": "Announcement bar" },
+    { "type": "checkbox", "id": "show_announcement", "label": "Show announcement bar", "default": true },
+    { "type": "text", "id": "announce_text_1", "label": "Message 1", "default": "EXTRA 15% ON PREPAID" },
+    { "type": "text", "id": "announce_text_2", "label": "Message 2", "default": "PAN INDIA EXPRESS SHIPPING" },
+    { "type": "header", "content": "Social proof" },
+    { "type": "checkbox", "id": "show_bought_badge", "label": "Show 'bought last month' badge", "default": true },
+    { "type": "text", "id": "bought_badge_text", "label": "Bought badge text", "default": "3.3k+ Bought Last Month" },
+    { "type": "text", "id": "review_count", "label": "Review count", "default": "10" },
+    { "type": "checkbox", "id": "show_views_badge", "label": "Show live views badge", "default": true },
+    { "type": "text", "id": "views_count", "label": "Views count", "default": "229+" },
+    { "type": "header", "content": "Product details" },
+    { "type": "text", "id": "feature_tags", "label": "Feature tags (separate with |)", "default": "Long Lasting|Masculine Fragrance|Uncompromising Quality|All-Season Wear" },
+    { "type": "textarea", "id": "notes_list", "label": "Fragrance notes (Name:ImageURL separated by |)", "default": "Rose:|Patchouli:|Musk:|Leather:|Cedar:" },
+    { "type": "textarea", "id": "description_text", "label": "Description accordion copy" },
+    { "type": "textarea", "id": "fragrance_details_text", "label": "Fragrance details accordion copy" },
+    { "type": "textarea", "id": "fragrance_notes_text", "label": "Fragrance notes accordion copy" },
+    { "type": "textarea", "id": "story_text", "label": "Story Behind the Fragrance" },
+    { "type": "textarea", "id": "return_policy_text", "label": "Returns, Exchange, & Refund Policy" },
+    { "type": "header", "content": "Prepaid offer" },
+    { "type": "checkbox", "id": "show_prepaid_banner", "label": "Show prepaid discount banner", "default": true },
+    { "type": "text", "id": "prepaid_price", "label": "Prepaid price", "default": "Rs. 1,699.15" },
+    { "type": "header", "content": "Delivery timeline" },
+    { "type": "checkbox", "id": "show_timeline", "label": "Show delivery timeline", "default": true },
+    { "type": "text", "id": "date_ordered", "label": "Ordered date label" },
+    { "type": "text", "id": "date_ready", "label": "Order ready date label" },
+    { "type": "text", "id": "date_delivered", "label": "Delivered date label" },
+    { "type": "header", "content": "Testimonials" },
+    { "type": "checkbox", "id": "show_testimonials", "label": "Show testimonials section", "default": true },
+    { "type": "text", "id": "testimonials_heading", "label": "Heading", "default": "Trusted by Adults" },
+    { "type": "header", "content": "Find your scent CTA" },
+    { "type": "checkbox", "id": "show_scent_cta", "label": "Show CTA section", "default": true },
+    { "type": "text", "id": "cta_heading", "label": "Heading", "default": "Still Confused? Find Your Own Scent" },
+    { "type": "textarea", "id": "cta_copy", "label": "Copy" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+    { "type": "header", "content": "Concentration guide" },
+    { "type": "checkbox", "id": "show_concentration_guide", "label": "Show concentration guide", "default": true },
+    { "type": "header", "content": "Contact" },
+    { "type": "text", "id": "india_address", "label": "India address" },
+    { "type": "text", "id": "india_phone", "label": "India phone" },
+    { "type": "text", "id": "canada_address", "label": "Canada address" },
+    { "type": "text", "id": "canada_phone", "label": "Canada phone" },
+    { "type": "text", "id": "whatsapp_number", "label": "WhatsApp number (digits only, with country code)", "default": "911234567890" }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial video/image",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Thumbnail" },
+        { "type": "text", "id": "caption", "label": "Caption badge", "default": "Fragrance Expert" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Exceptional Product Page",
+      "blocks": [
+        { "type": "testimonial" },
+        { "type": "testimonial" },
+        { "type": "testimonial" },
+        { "type": "testimonial" }
+      ]
+    }
+  ]
+}
+{% endschema %}
